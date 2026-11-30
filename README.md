@@ -1,6 +1,6 @@
 # MarkItDown
 
-MarkItDown 1.0.0 es un visor y editor de Markdown rápido y ligero para Windows, con apariencia GitHub, tema oscuro por defecto y exportación a HTML autónomo.
+MarkItDown es un visor y editor de Markdown rápido y ligero para Windows, con apariencia GitHub, tema oscuro por defecto y exportación a HTML autónomo.
 
 - C# / .NET Framework 4.6, WinForms y el motor WebBrowser de Windows.
 - Sin paquetes NuGet ni dependencias externas: parser, resaltador, temas, editor y exportador propios.
