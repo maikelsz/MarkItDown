@@ -18,6 +18,7 @@ MarkItDown 1.0.0 es un visor y editor de Markdown rápido y ligero para Windows,
 - Apertura desde la línea de comandos y arrastrando archivos `.md` sobre la ventana o el ejecutable.
 - Índice/TOC automático, anidado y con enlaces internos.
 - Panel de índice estrecho a la izquierda, siempre visible, para saltar a cualquier sección en modo vista o edición.
+- Buscador integrado con `Ctrl+F`: sustituye temporalmente el índice, muestra resultados en vivo con contexto y salta al visor o al editor.
 - Exportación a un único HTML autónomo, con CSS e imágenes locales incrustadas.
 - Vigilancia del archivo abierto con tres modos que solo duran la sesión actual.
 - Zoom, impresión, recarga manual y barra de estado con líneas y palabras.
@@ -79,7 +80,7 @@ También puedes arrastrar un archivo Markdown sobre la ventana del visor o sobre
 ## Interfaz
 
 - **Archivo**: Abrir (`Ctrl+O`), Recargar (`F5`), Guardar (`Ctrl+S`), Exportar HTML (`Ctrl+E`), Imprimir (`Ctrl+P`) y Salir.
-- **Ver**: Aumentar zoom (`Ctrl++`), Reducir zoom (`Ctrl+-`), Tamaño normal (`Ctrl+0`), **Índice en el documento** (`F3`, alterna la TOC generada dentro del contenido), **Resaltar código en bloques del editor**, Tema (`F2`, alterna claro/oscuro) y Cambios en el archivo.
+- **Ver**: Aumentar zoom (`Ctrl++`), Reducir zoom (`Ctrl+-`), Tamaño normal (`Ctrl+0`), **Buscar...** (`Ctrl+F`), **Índice en el documento** (`F3`, alterna la TOC generada dentro del contenido), **Resaltar código en bloques del editor**, Tema (`F2`, alterna claro/oscuro) y Cambios en el archivo.
 - **Editar**: **Editar documento** (`F4`) y **Normalizar código**, con las opciones **Automáticamente** (activable) y **Normalizar ahora** (una sola vez).
 - **Ayuda**: Acerca de MarkItDown.
 - **Opciones guardadas**: el índice en el documento, el tema, el resaltado de código del editor y la normalización automática se conservan entre ejecuciones en `HKCU\Software\MarkItDown`. Los tres modos de vigilancia del archivo siguen siendo solo de la sesión actual.
@@ -96,8 +97,9 @@ También puedes arrastrar un archivo Markdown sobre la ventana del visor o sobre
 | `F3` | Muestra u oculta el índice generado dentro del documento. |
 | `F4` | Alterna entre visor y edición (tres estados). |
 | `F5` | Recarga el documento desde el disco. |
+| `Ctrl+F` | Abre el buscador y enfoca su campo de texto. |
 
-Los atajos `F2`-`F5` funcionan también con el foco en la vista previa: un filtro de mensajes los intercepta antes de que el control ActiveX del visor los consuma.
+Los atajos `Ctrl+F` y `F2`-`F5` funcionan también con el foco en la vista previa: un filtro de mensajes los intercepta antes de que el control ActiveX del visor los consuma.
 
 ## Edición
 
@@ -219,6 +221,17 @@ El panel de la izquierda se actualiza con la vista previa: al añadir, cambiar o
 
 El índice lateral es independiente del índice que se puede insertar en el documento con `[TOC]`: el lateral siempre está disponible y no forma parte del HTML exportado.
 
+### Búsqueda
+
+`Ctrl+F` abre el buscador en el panel izquierdo, en lugar del índice, y deja el cursor en el campo de texto para escribir directamente. Al cerrarlo con `✕` (o `Esc`), el índice reaparece con el ancho que tenía.
+
+- La búsqueda se actualiza mientras escribes. Solo se ejecuta con **4 caracteres o más**; con menos, la lista queda vacía, se muestra una ayuda y se retira el resaltado anterior.
+- En **Visor solo** se busca en el documento renderizado. En modo edición se busca en el texto Markdown del editor; si la vista previa está visible, esta acompaña la selección.
+- Cada resultado muestra el término y las palabras de alrededor como contexto. Al pulsar uno se salta a su posición: al visor si solo se ve el visor, o al editor si el editor está visible.
+- `▲` y `▼` navegan al resultado anterior y siguiente; la navegación se detiene en el primero y en el último, sin dar la vuelta. `Enter` en el campo avanza siempre al siguiente.
+- El resultado actual se resalta en el documento con fondo y letras inversos a los del tema (oscuro: fondo claro y letras oscuras; claro: fondo oscuro y letras blancas). Solo hay un resultado resaltado a la vez.
+- El buscador no recorre el índice generado con `[TOC]`; busca en el contenido del documento.
+
 ### Ayudas del editor
 
 - `Enter` dentro de una lista crea el siguiente elemento con la misma indentación y numeración.
@@ -325,6 +338,7 @@ Se validó en Total Commander 9.22a x64 con el plugin instalado en `C:\totalcmd\
 
 - `MainForm.cs`: ventana principal, carga, navegación, zoom, temas, recarga, vigilancia del archivo, modo edición, divisor del índice, visor incremental, sincronización bidireccional y normalización.
 - `TocPanel.cs`: panel del índice, lista con dibujo propio, selección y temas.
+- `SearchPanel.cs`: panel del buscador, campo de consulta, navegación, cierre y resultados con contexto.
 - `MarkdownEditor.cs`: editor `RichTextBox`, formato de marcadores, resaltado Markdown y de código en segundo plano, continuación de listas y eventos de cursor.
 - `VisorScriptBridge.cs`: puente COM entre la vista previa y el editor para clics y selecciones.
 - `EditSession.cs`: copia temporal, recuperación, guardado y detección de conflictos.
@@ -344,10 +358,10 @@ Se validó en Total Commander 9.22a x64 con el plugin instalado en `C:\totalcmd\
 Las suites de prueba se ejecutan en PowerShell y validan la interfaz, la exportación HTML y el comportamiento con documentos grandes. Ver `test/README.md` para detalles completos.
 
 - `verify-export.ps1`: exporta `test/sample.md` a HTML autónomo (temas oscuro y claro) y comprueba encabezados, enlaces, seguridad y recursos.
-- `ui_sync_verify.ps1`: ejecuta el visor real alojado en PowerShell y comprueba editor, visor, sincronización, atajos F2-F5 y el índice generado (viewer-only).
+- `ui_sync_verify.ps1`: ejecuta el visor real alojado en PowerShell y comprueba editor, visor, sincronización, atajos `Ctrl+F` y F2-F5, buscador y el índice generado (viewer-only).
 - `stress-large.ps1`: valida rendimiento con un documento de más de 2000 líneas y 144 bloques cercados.
 
-Resultado actual: **145 PASS, 0 FAIL** en la suite principal, y todos los checks pasan en exportación y estrés.
+Resultado actual: **179 PASS, 0 FAIL** en la suite principal, y todos los checks pasan en exportación y estrés.
 
 ## Limitaciones
 
@@ -358,6 +372,8 @@ Resultado actual: **145 PASS, 0 FAIL** en la suite principal, y todos los checks
 - El editor es un `RichTextBox`: el resaltado se aplica como tramos ordenados y sin solapes; en documentos de más de 400.000 caracteres se omite para mantener la respuesta.
 - El seguimiento del cursor es por bloques. Dentro de un bloque muy largo, como un párrafo o un bloque de código de muchas líneas, el visor mantiene el inicio del bloque.
 - El panel del índice solo muestra encabezados Markdown; no incluye encabezados escritos dentro de HTML crudo ni se puede contraer.
+- La búsqueda es literal e insensible a mayúsculas: no admite expresiones regulares ni reemplazo, y se limita a 200 coincidencias por consulta.
+- En el visor, un término dividido por formato inline (por ejemplo, `**Mark**ItDown`) no se encuentra como una sola coincidencia porque cada nodo de texto se busca por separado.
 - El modo edición trabaja con un archivo cada vez; no hay pestañas ni edición de varios documentos a la vez.
 - La copia temporal protege ante cierres inesperados, pero no sustituye a guardar el archivo.
 - La detección de cambios depende del sistema de archivos y del editor. Si un cambio no se detecta, `F5` recarga manualmente.
