@@ -1,13 +1,13 @@
 # MarkItDown
 
-MarkItDown es un visor y editor de Markdown rápido y ligero para Windows, con apariencia GitHub, tema oscuro por defecto y exportación a HTML autónomo.
+MarkItDown 1.0.0 es un visor y editor de Markdown rápido y ligero para Windows, con apariencia GitHub, tema oscuro por defecto y exportación a HTML autónomo.
 
 - C# / .NET Framework 4.6, WinForms y el motor WebBrowser de Windows.
 - Sin paquetes NuGet ni dependencias externas: parser, resaltador, temas, editor y exportador propios.
-- Modo vista y modo edición con el editor a la izquierda y la vista previa a la derecha.
+- Modo vista y modo edición con el editor a la izquierda y la vista previa a la derecha, con estado independiente por pestaña.
 - El visor sigue automáticamente al cursor del editor.
 - Texto seleccionable y copiable, índice con enlaces internos y ventana completa en altura.
-- Vigila el archivo abierto y permite preguntar, recargar siempre o no recargar los cambios.
+- Vigila el archivo de la pestaña activa y permite preguntar, recargar siempre o no recargar los cambios.
 
 ## Características
 
@@ -15,14 +15,15 @@ MarkItDown es un visor y editor de Markdown rápido y ligero para Windows, con a
 - Tema oscuro predeterminado. También ofrece **Sistema**, **Claro** y **Oscuro**.
 - Toda la ventana acompaña al tema: barra de título, menús, desplegables, barra de estado, editor y aviso de archivo modificado.
 - La ventana se abre con 1100 px de ancho (o el ancho de la pantalla si es menor) y toda la altura útil, centrada y sin maximizar.
-- Apertura desde la línea de comandos y arrastrando archivos `.md` sobre la ventana o el ejecutable.
+- Apertura de uno o varios archivos desde la línea de comandos, el diálogo **Abrir** o arrastrándolos sobre la ventana o el ejecutable.
+- Pestañas por documento: nombre del archivo, ruta completa en el tooltip del puntero, marca `*` mientras hay cambios sin guardar y cierre individual.
 - Índice/TOC automático, anidado y con enlaces internos.
-- Panel de índice estrecho a la izquierda, siempre visible, para saltar a cualquier sección en modo vista o edición.
+- Panel de índice estrecho a la izquierda, siempre visible, que muestra el índice del documento de la pestaña activa.
 - Buscador integrado con `Ctrl+F`: sustituye temporalmente el índice, muestra resultados en vivo con contexto y salta al visor o al editor.
 - Exportación a un único HTML autónomo, con CSS e imágenes locales incrustadas.
 - Vigilancia del archivo abierto con tres modos que solo duran la sesión actual.
 - Zoom, impresión, recarga manual y barra de estado con líneas y palabras.
-- Modo edición con resaltado de sintaxis Markdown, vista previa en vivo y guardado con `Ctrl+S`.
+- Modo edición con resaltado de sintaxis Markdown, vista previa en vivo y guardado con `Ctrl+S`; cada pestaña conserva su propio texto, cursor, selección, deshacer y modo vista/edición.
 - El editor está a la izquierda y la vista previa a la derecha. Al mover el cursor, el visor se desplaza al bloque equivalente.
 - Alineación bidireccional: al pulsar en el editor, el visor coloca la línea correspondiente a la misma altura; al pulsar en el visor, el editor salta a esa línea. Solo una selección explícita de texto resalta el bloque o rango equivalente en el panel contrario; un clic simple no marca nada y borra la selección anterior en ambos paneles.
 - Marcadores Markdown con estilo: `#` en negrita y color del encabezado, `**Negrita**` en negrita, `*cursiva*` en cursiva y `~~tachado~~` tachado, tanto en el texto como en los marcadores.
@@ -57,6 +58,7 @@ dotnet build MarkItDown.csproj -c Release
 ```bat
 MarkItDown.exe
 MarkItDown.exe documento.md
+MarkItDown.exe documento.md otro.md
 MarkItDown.exe --export salida.html documento.md
 MarkItDown.exe --export salida.html documento.md --theme dark
 MarkItDown.exe --theme light documento.md
@@ -73,18 +75,19 @@ Opciones:
 | `-h`, `--help` | Muestra la ayuda. |
 | `-v`, `--version` | Muestra la versión. |
 
-Si no se indica `--theme`, se usa la preferencia guardada. En la primera ejecución el tema es **oscuro**. La opción `--theme` no modifica la preferencia guardada.
+Si no se indica `--theme`, se usa la preferencia guardada. En la primera ejecución el tema es **oscuro**. La opción `--theme` no modifica la preferencia guardada. La exportación (`--export`) sigue aceptando exactamente un archivo de entrada.
 
-También puedes arrastrar un archivo Markdown sobre la ventana del visor o sobre el ejecutable. Se admiten `.md`, `.markdown`, `.mdown`, `.mkd`, `.mdwn`, `.mdtxt` y `.mdtext`.
+Puedes abrir varios archivos a la vez: indica varias rutas en la línea de comandos, selecciona varios en **Archivo → Abrir** o arrástralos juntos sobre la ventana o el ejecutable. Cada archivo se abre en su propia pestaña. Se admiten `.md`, `.markdown`, `.mdown`, `.mkd`, `.mdwn`, `.mdtxt` y `.mdtext`.
 
 ## Interfaz
 
-- **Archivo**: Abrir (`Ctrl+O`), Recargar (`F5`), Guardar (`Ctrl+S`), Exportar HTML (`Ctrl+E`), Imprimir (`Ctrl+P`) y Salir.
+- **Archivo**: Abrir (`Ctrl+O`), Cerrar pestaña (`Ctrl+W`), Cerrar todas las pestañas, Recargar (`F5`), Guardar (`Ctrl+S`), Exportar HTML (`Ctrl+E`), Imprimir (`Ctrl+P`) y Salir.
 - **Ver**: Aumentar zoom (`Ctrl++`), Reducir zoom (`Ctrl+-`), Tamaño normal (`Ctrl+0`), **Buscar...** (`Ctrl+F`), **Índice en el documento** (`F3`, alterna la TOC generada dentro del contenido), **Resaltar código en bloques del editor**, Tema (`F2`, alterna claro/oscuro) y Cambios en el archivo.
 - **Editar**: **Editar documento** (`F4`) y **Normalizar código**, con las opciones **Automáticamente** (activable) y **Normalizar ahora** (una sola vez).
 - **Ayuda**: Acerca de MarkItDown.
 - **Opciones guardadas**: el índice en el documento, el tema, el resaltado de código del editor y la normalización automática se conservan entre ejecuciones en `HKCU\Software\MarkItDown`. Los tres modos de vigilancia del archivo siguen siendo solo de la sesión actual.
-- **Barra de estado**: ruta del archivo, número de líneas y palabras, estado de guardado y tema actual. Pulsa el tema para alternar entre claro y oscuro.
+- **Barra de estado**: ruta del archivo activo, número de líneas y palabras, estado de guardado y tema actual. Pulsa el tema para alternar entre claro y oscuro.
+- **Pestañas de documentos**: se muestran justo debajo de la barra de menú, una por archivo abierto. La pestaña activa aparece resaltada; el puntero sobre una pestaña muestra su ruta completa en un tooltip. Sin archivos abiertos no hay pestañas y se muestra el estado vacío.
 - **Índice**: panel estrecho a la izquierda con la lista de encabezados y su número. Se puede arrastrar el divisor para ajustar su ancho; el contenido conserva espacio suficiente para el editor y la vista previa. En modo vista, al pulsar una entrada el visor salta a esa sección. En modo edición, además coloca el cursor en la línea del encabezado y sincroniza la vista previa.
 - Los enlaces externos se abren en el navegador predeterminado.
 - Los enlaces a otros archivos Markdown se abren dentro del visor; los demás archivos locales se abren con la aplicación asociada.
@@ -96,10 +99,22 @@ También puedes arrastrar un archivo Markdown sobre la ventana del visor o sobre
 | `F2` | Alterna entre tema oscuro y claro. |
 | `F3` | Muestra u oculta el índice generado dentro del documento. |
 | `F4` | Alterna entre visor y edición (tres estados). |
-| `F5` | Recarga el documento desde el disco. |
+| `F5` | Recarga el documento activo desde el disco. |
 | `Ctrl+F` | Abre el buscador y enfoca su campo de texto. |
+| `Ctrl+W` | Cierra la pestaña activa. |
+| `Ctrl+Tab` | Pasa a la pestaña siguiente. |
+| `Ctrl+Shift+Tab` | Pasa a la pestaña anterior. |
 
-Los atajos `Ctrl+F` y `F2`-`F5` funcionan también con el foco en la vista previa: un filtro de mensajes los intercepta antes de que el control ActiveX del visor los consuma.
+Los atajos `Ctrl+F`, `Ctrl+W`, `Ctrl+Tab`, `Ctrl+Shift+Tab` y `F2`-`F5` funcionan también con el foco en la vista previa: un filtro de mensajes los intercepta antes de que el control ActiveX del visor los consuma.
+
+### Pestañas de documentos
+
+- **Abrir varios archivos**: usa varias rutas en la línea de comandos, selecciona varios en **Archivo → Abrir** o arrastra varios archivos a la ventana. Si un archivo ya está abierto, se activa su pestaña en lugar de duplicarlo.
+- **Pestaña activa**: muestra el nombre del archivo. Si hay cambios sin guardar en modo edición, aparece un `*` delante (`* documento.md`). Al pasar el puntero se muestra la ruta completa en disco.
+- **Estado independiente**: cada pestaña conserva su modo vista/edición, el texto, el cursor, la selección, el desplazamiento y el historial de deshacer. El visor, el índice y el buscador son compartidos y cambian al documento de la pestaña activa.
+- **Índice**: al cambiar de pestaña se actualiza al documento correspondiente. Si el buscador está abierto, se cierra para dejar visible el índice del nuevo documento.
+- **Cerrar**: usa `Ctrl+W`, el botón `✕` de la pestaña, el clic central sobre ella, el menú contextual de la pestaña o **Archivo → Cerrar pestaña**. **Archivo → Cerrar todas las pestañas** cierra el conjunto.
+- **Cambios sin guardar**: al cerrar una pestaña modificada, recargar o salir de la aplicación se pregunta qué hacer con cada documento. Las pestañas en segundo plano guardan además una copia de recuperación de sus cambios pendientes.
 
 ## Edición
 
@@ -336,7 +351,8 @@ Se validó en Total Commander 9.22a x64 con el plugin instalado en `C:\totalcmd\
 
 ## Estructura del proyecto
 
-- `MainForm.cs`: ventana principal, carga, navegación, zoom, temas, recarga, vigilancia del archivo, modo edición, divisor del índice, visor incremental, sincronización bidireccional y normalización.
+- `MainForm.cs`: ventana principal, pestañas de documentos, carga, navegación, zoom, temas, recarga, vigilancia del archivo, modo edición, divisor del índice, visor incremental, sincronización bidireccional y normalización.
+- `DocumentTabStrip.cs`: tira de pestañas con dibujo propio, cierre, menú contextual, tooltip con la ruta y marca de cambios sin guardar.
 - `TocPanel.cs`: panel del índice, lista con dibujo propio, selección y temas.
 - `SearchPanel.cs`: panel del buscador, campo de consulta, navegación, cierre y resultados con contexto.
 - `MarkdownEditor.cs`: editor `RichTextBox`, formato de marcadores, resaltado Markdown y de código en segundo plano, continuación de listas y eventos de cursor.
@@ -358,10 +374,10 @@ Se validó en Total Commander 9.22a x64 con el plugin instalado en `C:\totalcmd\
 Las suites de prueba se ejecutan en PowerShell y validan la interfaz, la exportación HTML y el comportamiento con documentos grandes. Ver `test/README.md` para detalles completos.
 
 - `verify-export.ps1`: exporta `test/sample.md` a HTML autónomo (temas oscuro y claro) y comprueba encabezados, enlaces, seguridad y recursos.
-- `ui_sync_verify.ps1`: ejecuta el visor real alojado en PowerShell y comprueba editor, visor, sincronización, atajos `Ctrl+F` y F2-F5, buscador y el índice generado (viewer-only).
+- `ui_sync_verify.ps1`: ejecuta el visor real alojado en PowerShell y comprueba editor, visor, pestañas, sincronización, atajos `Ctrl+F`, `Ctrl+W` y F2-F5, buscador y el índice generado (viewer-only).
 - `stress-large.ps1`: valida rendimiento con un documento de más de 2000 líneas y 144 bloques cercados.
 
-Resultado actual: **179 PASS, 0 FAIL** en la suite principal, y todos los checks pasan en exportación y estrés.
+Resultado actual: **201 PASS, 0 FAIL** en la suite principal, y todos los checks pasan en exportación y estrés.
 
 ## Limitaciones
 
@@ -374,7 +390,7 @@ Resultado actual: **179 PASS, 0 FAIL** en la suite principal, y todos los checks
 - El panel del índice solo muestra encabezados Markdown; no incluye encabezados escritos dentro de HTML crudo ni se puede contraer.
 - La búsqueda es literal e insensible a mayúsculas: no admite expresiones regulares ni reemplazo, y se limita a 200 coincidencias por consulta.
 - En el visor, un término dividido por formato inline (por ejemplo, `**Mark**ItDown`) no se encuentra como una sola coincidencia porque cada nodo de texto se busca por separado.
-- El modo edición trabaja con un archivo cada vez; no hay pestañas ni edición de varios documentos a la vez.
+- El editor muestra un documento por pestaña; no hay vista dividida con dos documentos a la vez.
 - La copia temporal protege ante cierres inesperados, pero no sustituye a guardar el archivo.
 - La detección de cambios depende del sistema de archivos y del editor. Si un cambio no se detecta, `F5` recarga manualmente.
 
